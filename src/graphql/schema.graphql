@@ -1,0 +1,128 @@
+scalar DateTime
+
+enum InvoiceStatus {
+  OPEN
+  MATCHED
+  PAID
+}
+
+enum MatchStatus {
+  PROPOSED
+  CONFIRMED
+  REJECTED
+}
+
+type Tenant {
+  id: ID!
+  name: String!
+  createdAt: DateTime!
+}
+
+type User {
+  id: ID!
+  tenantId: ID!
+  email: String!
+  roles: [String!]!
+  isSuperAdmin: Boolean!
+  createdAt: DateTime!
+}
+
+type Invoice {
+  id: ID!
+  tenantId: ID!
+  vendorId: String
+  invoiceNumber: String
+  amount: Float!
+  currency: String!
+  invoiceDate: DateTime
+  description: String
+  status: InvoiceStatus!
+  createdAt: DateTime!
+}
+
+type BankTransaction {
+  id: ID!
+  tenantId: ID!
+  externalId: String
+  postedAt: DateTime!
+  amount: Float!
+  currency: String!
+  description: String
+  createdAt: DateTime!
+}
+
+type MatchCandidate {
+  id: ID!
+  tenantId: ID!
+  invoiceId: ID!
+  bankTransactionId: ID!
+  score: Float!
+  status: MatchStatus!
+  createdAt: DateTime!
+}
+
+type ExplainResult {
+  summary: String!
+  factors: [String!]!
+  score: Float!
+}
+
+input CreateTenantInput {
+  name: String!
+}
+
+input CreateInvoiceInput {
+  vendorId: String
+  invoiceNumber: String
+  amount: Float!
+  currency: String = "USD"
+  invoiceDate: DateTime
+  description: String
+  status: InvoiceStatus = OPEN
+}
+
+input InvoiceFiltersInput {
+  status: InvoiceStatus
+  vendorId: String
+  startDate: DateTime
+  endDate: DateTime
+  minAmount: Float
+  maxAmount: Float
+}
+
+input ImportBankTransactionsInput {
+  transactions: [ImportBankTransactionItem!]!
+}
+
+input ImportBankTransactionItem {
+  externalId: String
+  postedAt: DateTime!
+  amount: Float!
+  currency: String = "USD"
+  description: String
+}
+
+type IdempotencyResult {
+  insertedCount: Int!
+  returnedFromCache: Boolean!
+}
+
+type Query {
+  tenants: [Tenant!]!
+  invoices(tenantId: ID!, filters: InvoiceFiltersInput!, limit: Int!, offset: Int!): [Invoice!]!
+  explainReconciliation(tenantId: ID!, invoiceId: ID!, transactionId: ID!): ExplainResult!
+}
+
+type Mutation {
+  createTenant(input: CreateTenantInput!): Tenant!
+  createInvoice(tenantId: ID!, input: CreateInvoiceInput!): Invoice!
+  deleteInvoice(tenantId: ID!, invoiceId: ID!): Boolean!
+  importBankTransactions(
+    tenantId: ID!
+    input: ImportBankTransactionsInput!
+    idempotencyKey: String!
+  ): IdempotencyResult!
+  reconcile(tenantId: ID!): [MatchCandidate!]!
+  confirmMatch(tenantId: ID!, matchId: ID!): MatchCandidate!
+}
+
