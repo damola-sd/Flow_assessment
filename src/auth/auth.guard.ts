@@ -29,8 +29,11 @@ export class AuthGuard implements CanActivate {
     const token = this.extractTokenFromHeader(request);
 
     if (!token) {
-      // In development, allow bypass for health checks
-      if (process.env.NODE_ENV === 'development' && request.path === '/health') {
+      // Allow bypass for health checks in development and test environments
+      if (
+        request.path === '/health' &&
+        (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test')
+      ) {
         return true;
       }
       throw new UnauthorizedException();

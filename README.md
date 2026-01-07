@@ -64,6 +64,7 @@ psql $DATABASE_URL -f src/database/rls-migration.sql
 ```
 
 **Troubleshooting**: If migrations fail with `ECONNREFUSED`, ensure PostgreSQL is running:
+
 - Check: `docker-compose ps postgres`
 - Start: `docker-compose up -d postgres`
 - Verify DATABASE_URL in `.env` matches your PostgreSQL connection
@@ -71,18 +72,20 @@ psql $DATABASE_URL -f src/database/rls-migration.sql
 ### 4. Run Services
 
 **Option A: Docker Compose (Recommended)**
+
 ```bash
 docker-compose up
 ```
 
 **Option B: Local Development**
+
 ```bash
 # Terminal 1: Node service
 npm run start:dev
 
 # Terminal 2: Python service
 cd python-service
-uvicorn main:app --reload
+uvicorn main:app --reload # Use python3 behind uvicorn if uvicorn is not in Path
 ```
 
 ### 5. Verify
@@ -112,16 +115,19 @@ pytest
 ## Key Features
 
 ### Schema-First GraphQL
+
 - GraphQL schema in `src/graphql/schema.graphql`
 - Auto-generated TypeScript types in `src/graphql/graphql.ts`
 - No decorator-based DTOs (avoids reflection issues)
 
 ### Multi-Tenancy
+
 - **Application-level**: All queries filtered by `tenantId`
 - **Database-level**: PostgreSQL RLS policies enforce isolation
 - **Request-scoped transactions**: RLS variables set per request
 
 ### Idempotency
+
 - Bank transaction imports support idempotency keys
 - Header: `Idempotency-Key: <key>` for REST
 - GraphQL arg: `idempotencyKey: String!`
@@ -149,6 +155,7 @@ See `src/graphql/schema.graphql` for full schema.
 JWT tokens required for all endpoints except `/health`.
 
 Token payload:
+
 ```json
 {
   "sub": "user-id",
@@ -181,4 +188,3 @@ See `runbook.md` for common issues and solutions.
 ## Security
 
 See `threat-model.md` for security considerations and mitigations.
-
